@@ -8,6 +8,10 @@ Unreleased
 - Fix :class:`~fields.SelectField` shorthand ``{value: label}`` choices
   with lazy labels, such as Flask-Babel's ``lazy_gettext``. Each character
   of the label was rendered as an option of an optgroup.
+- :class:`~fields.SelectField` with no value no longer fails validation
+  with "Not a valid choice." Whether an empty value is acceptable is left
+  to the validators, such as ``DataRequired``, matching
+  :class:`~fields.SelectMultipleField`. :issue:`952`
 
 Version 3.3.2
 -------------

@@ -65,7 +65,7 @@ def test_defaults():
     form = F()
     assert form.a.data == "a"
     assert form.b.data is None
-    assert form.validate() is False
+    assert form.validate() is True
     assert form.a() == (
         '<select id="a" name="a"><option selected value="a">hello</option>'
         '<option value="btest">bye</option></select>'
@@ -124,10 +124,31 @@ def test_option_subfields_carry_parent_form():
 def test_default_coerce():
     F = make_form(a=SelectField(choices=[SelectChoice("a", "Foo")]))
     form = F(DummyPostData(a=[]))
-    assert not form.validate()
+    assert form.validate()
     assert form.a.data is None
-    assert len(form.a.errors) == 1
-    assert form.a.errors[0] == "Not a valid choice."
+    assert form.a.errors == []
+
+
+def test_no_value_is_not_an_invalid_choice():
+    # Without a required validator, providing no choice is valid, matching
+    # SelectMultipleField. A required validator still rejects it.
+    F = make_form(
+        a=SelectField(choices=[SelectChoice(1, "Foo"), SelectChoice(2, "Bar")])
+    )
+    form = F()
+    assert form.validate()
+    assert form.a.data is None
+    assert form.a.errors == []
+
+    F = make_form(
+        a=SelectField(
+            choices=[SelectChoice(1, "Foo")],
+            validators=[validators.DataRequired()],
+        )
+    )
+    form = F()
+    assert not form.validate()
+    assert form.a.errors == ["This field is required."]
 
 
 def test_validate_choices():

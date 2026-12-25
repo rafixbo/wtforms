@@ -487,7 +487,10 @@ class SelectField(SelectFieldBase):
         if self.process_errors:
             return
 
-        if not self.validate_choice:
+        if not self.validate_choice or self.data is None:
+            # No value was provided. Whether that is acceptable is up to
+            # the validators (e.g. DataRequired), matching
+            # SelectMultipleField, which also allows an empty value.
             return
 
         if self.choices is None:
