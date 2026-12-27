@@ -8,6 +8,10 @@ Unreleased
 - Fix :class:`~fields.SelectField` shorthand ``{value: label}`` choices
   with lazy labels, such as Flask-Babel's ``lazy_gettext``. Each character
   of the label was rendered as an option of an optgroup.
+- Bare non-string values in :class:`~fields.SelectField` ``choices`` and
+  :class:`DataList` choices, such as ``[1, 2]``, now work like bare strings
+  instead of raising ``AttributeError``. Invalid choice types such as
+  ``None`` or a list raise a clear ``ValueError``.
 
 Version 3.3.2
 -------------

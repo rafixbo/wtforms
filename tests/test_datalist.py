@@ -38,6 +38,17 @@ def test_str_choices_render_options():
     assert '<option value="wtforms">' in html
 
 
+def test_non_string_choices_render_options():
+    """Bare non-string choices render like bare strings."""
+
+    class F(Form):
+        x = StringField(datalist=DataList([1, 2]))
+
+    html = str(F().x.datalist())
+    assert '<option value="1">' in html
+    assert '<option value="2">' in html
+
+
 def test_choice_choices_render_value_and_label():
     """``DataListChoice`` instances render both ``value=`` and ``label=`` attributes."""
     form = ChoiceForm()

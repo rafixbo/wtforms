@@ -210,6 +210,24 @@ def test_choice_shortcut_post():
     assert len(form.a.errors) == 0
 
 
+def test_choice_shortcut_non_string_values():
+    """Bare non-string values work like bare strings, as the value and label."""
+    F = make_form(a=SelectField(choices=[1, 2], coerce=int))
+    form = F(DummyPostData(a=["2"]))
+    assert form.validate()
+    assert form.a.data == 2
+    assert '<option value="1">1</option>' in form.a()
+    assert '<option selected value="2">2</option>' in form.a()
+
+
+@pytest.mark.parametrize("choices", [[None], [[1]], [{"a": 1}]])
+def test_invalid_choice_type(choices):
+    F = make_form(a=SelectField(choices=choices))
+    form = F()
+    with pytest.raises(ValueError, match="SelectField choice must be"):
+        form.a()
+
+
 @pytest.mark.parametrize("choices", [[], None])
 def test_empty_choice(choices):
     F = make_form(a=SelectField(choices=choices, validate_choice=False))

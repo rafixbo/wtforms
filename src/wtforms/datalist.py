@@ -58,11 +58,16 @@ class DataListChoice:
                 render_kw=input.render_kw,
             )
 
-        if isinstance(input, str):
-            return cls(value=input)
-
         if isinstance(input, tuple):
             return cls(*input)
+
+        if input is None or isinstance(input, (list, dict, set, frozenset)):
+            raise ValueError(
+                f"DataList choice must be a DataListChoice, a tuple, or a "
+                f"single value, got {type(input).__name__}"
+            )
+
+        return cls(value=input)
 
 
 def enum_datalist(enum_cls, *, by="value", label=None):
